@@ -1,0 +1,11 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\src",
+    "\\src\\LeaveMgmt.Api",
+    "\\src\\LeaveMgmt.Application",
+    "\\src\\LeaveMgmt.Domain",
+    "\\src\\LeaveMgmt.Infrastructure"
+  ],
+  "PreviewInSolutionExplorer": false
+}

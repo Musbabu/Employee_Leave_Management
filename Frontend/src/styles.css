@@ -1,0 +1,14 @@
+:root {
+  --ink: #1b2430; --ink-soft: #57626f; --paper: #f7f6f2; --panel: #ffffff; --line: #e7e4dc;
+  --navy: #12192b; --navy-soft: #1c2740; --mint: #2fae82; --mint-soft: #e4f5ee;
+  --amber: #d98e2b; --amber-soft: #fbf0dd; --coral: #c15b4a; --coral-soft: #fbe9e5;
+  --indigo: #4a5ee0; --indigo-soft: #e9ebfc; --radius: 14px;
+  --shadow: 0 10px 30px -12px rgba(18,25,43,0.18);
+  --font-display: "Fraunces", serif; --font-body: "Inter", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); height: 100%; }
+button { font-family: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 2.5px solid var(--indigo); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }

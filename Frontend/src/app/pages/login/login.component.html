@@ -1,0 +1,35 @@
+<section class="login-view">
+  <div class="login-aurora"></div>
+  <div class="login-card">
+    <div class="brand">
+      <span class="brand-mark">N</span>
+      <span class="brand-name">nbop-employee-leave-tracker</span>
+    </div>
+    <p class="brand-tag">~Here u go what u asked For !</p>
+
+    <form class="login-form" (ngSubmit)="submit()">
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" [(ngModel)]="email" required placeholder="you@company.com">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" [(ngModel)]="password" required placeholder="••••••••">
+      </label>
+      <button type="submit" class="btn-primary" [disabled]="loading$ | async">
+        <span *ngIf="!(loading$ | async)">Sign in</span>
+        <span class="btn-spinner" *ngIf="loading$ | async"></span>
+      </button>
+      <p class="form-error" *ngIf="error$ | async as error">{{ error }}</p>
+    </form>
+
+    <div class="demo-hint">
+      <p>Demo accounts <span>·</span> password: <code>password123</code></p>
+      <div class="demo-chips">
+        <button class="chip" type="button" (click)="fillDemo('sana@company.com')">Sana — Manager</button>
+        <button class="chip" type="button" (click)="fillDemo('ali@company.com')">Ali — Employee</button>
+        <button class="chip" type="button" (click)="fillDemo('bilal@company.com')">Bilal — Employee</button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,107 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand small"><span class="brand-mark">N</span><span class="brand-name">nbop-employee-leave-tracker</span></div>
+    <nav class="nav"><button class="nav-item active">My leave</button></nav>
+    <div class="user-card" *ngIf="user$ | async as user">
+      <div class="avatar">{{ initials(user.name) }}</div>
+      <div class="user-meta">
+        <div class="user-name">{{ user.name }}</div>
+        <div class="user-role">{{ user.role }}</div>
+      </div>
+      <button class="logout-btn" (click)="logout()" title="Log out" aria-label="Log out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="page">
+      <header class="page-head">
+        <div><h1>Your leave</h1><p class="subtitle">Track balances, submit requests, watch them move.</p></div>
+        <button class="btn-primary" (click)="openModal()">+ New request</button>
+      </header>
+
+      <div class="balance-row">
+        <div class="balance-card" *ngFor="let b of (balance$ | async)">
+          <div class="ring-wrap">
+            <svg width="58" height="58">
+              <circle class="ring-bg" cx="29" cy="29" r="24"></circle>
+              <circle class="ring-fg" cx="29" cy="29" r="24" stroke="var(--indigo)"
+                [attr.stroke-dasharray]="2*3.14159*24" [attr.stroke-dashoffset]="ringOffset(b.used, b.limit)"></circle>
+            </svg>
+            <div class="ring-label">{{ b.remaining }}</div>
+          </div>
+          <div class="balance-meta">
+            <div class="b-type">{{ b.name }}</div>
+            <div class="b-detail">{{ b.used }} of {{ b.limit }} used</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Your requests</h2></div>
+        <div class="request-list">
+          <ng-container *ngIf="(requests$ | async) as requests">
+            <div class="empty-state" *ngIf="requests.length === 0">No requests yet — submit your first one above.</div>
+            <div class="request-row" *ngFor="let r of requests">
+              <div class="req-icon" style="background: var(--indigo-soft); color: var(--indigo);">{{ r.leaveTypeName[0] }}</div>
+              <div class="req-main">
+                <div class="req-title">{{ r.leaveTypeName }} <span class="badge" [ngClass]="r.status">{{ r.status }}</span></div>
+                <div class="req-sub">{{ r.reason }}</div>
+              </div>
+              <div class="req-dates">{{ r.fromDate | date:'MMM d' }} – {{ r.toDate | date:'MMM d, y' }}</div>
+              <div class="row-actions"><button class="icon-btn" (click)="openHistory(r.id)">⏱</button></div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- New Request Modal -->
+<div class="modal-overlay" *ngIf="showModal()" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-head"><h3>New leave request</h3><button class="modal-close" (click)="closeModal()">×</button></div>
+    <form class="modal-form" (ngSubmit)="submitRequest()">
+      <label class="field">
+        <span>Leave type</span>
+        <select [(ngModel)]="form.leaveTypeId" name="leaveTypeId" required>
+          <option *ngFor="let t of (leaveTypes$ | async)" [value]="t.id">{{ t.name }}</option>
+        </select>
+      </label>
+      <div class="field-row">
+        <label class="field"><span>From</span><input type="date" [(ngModel)]="form.fromDate" name="fromDate" [min]="todayStr" required></label>
+        <label class="field"><span>To</span><input type="date" [(ngModel)]="form.toDate" name="toDate" [min]="todayStr" required></label>
+      </div>
+      <label class="field"><span>Reason</span><textarea [(ngModel)]="form.reason" name="reason" rows="3" required placeholder="A short note for your manager"></textarea></label>
+      <p class="form-error" *ngIf="formError$ | async as err">{{ err }}</p>
+      <button type="submit" class="btn-primary full">Submit request</button>
+    </form>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" *ngIf="showHistory()" (click)="closeHistory()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-head"><h3>Request history</h3><button class="modal-close" (click)="closeHistory()">×</button></div>
+    <div class="timeline">
+      <div class="tl-item" *ngFor="let l of (logs$ | async)">
+        <div class="tl-dot" [ngStyle]="{background: l.action === 'Approved' ? 'var(--mint)' : l.action === 'Rejected' ? 'var(--coral)' : 'var(--indigo)'}"></div>
+        <div class="tl-content">
+          <div class="tl-action">{{ l.action }}</div>
+          <div class="tl-meta">{{ l.actionByName }} · {{ l.actionDate | date:'MMM d, h:mm a' }}</div>
+          <div class="tl-remark" *ngIf="l.remarks">{{ l.remarks }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack">
+  <div class="toast" *ngFor="let t of toasts()" [ngClass]="t.type">{{ t.msg }}</div>
+</div>

@@ -1,0 +1,102 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand small"><span class="brand-mark">N</span><span class="brand-name">nbop-employee-leave-tracker</span></div>
+    <nav class="nav"><button class="nav-item active">Team overview</button></nav>
+    <div class="user-card" *ngIf="user$ | async as user">
+      <div class="avatar">{{ initials(user.name) }}</div>
+      <div class="user-meta">
+        <div class="user-name">{{ user.name }}</div>
+        <div class="user-role">{{ user.role }}</div>
+      </div>
+      <button class="logout-btn" (click)="logout()" title="Log out" aria-label="Log out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="page">
+      <header class="page-head">
+        <div><h1>Team overview</h1><p class="subtitle">Everything moving through the pipeline right now.</p></div>
+      </header>
+
+      <div class="stat-row" *ngIf="stats$ | async as stats">
+        <div class="stat-card"><div class="stat-num" style="color:var(--ink)">{{ stats.total }}</div><div class="stat-label">Total requests</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--amber)">{{ stats.pending }}</div><div class="stat-label">Pending</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--mint)">{{ stats.approved }}</div><div class="stat-label">Approved</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--coral)">{{ stats.rejected }}</div><div class="stat-label">Rejected</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--indigo)">{{ stats.employees }}</div><div class="stat-label">Employees</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Requests</h2>
+          <div class="filter-tabs" *ngIf="filter$ | async as filter">
+            <button class="tab" [class.active]="filter===''" (click)="setFilter('')">All</button>
+            <button class="tab" [class.active]="filter==='Pending'" (click)="setFilter('Pending')">Pending</button>
+            <button class="tab" [class.active]="filter==='Approved'" (click)="setFilter('Approved')">Approved</button>
+            <button class="tab" [class.active]="filter==='Rejected'" (click)="setFilter('Rejected')">Rejected</button>
+          </div>
+        </div>
+        <div class="request-list">
+          <ng-container *ngIf="(requests$ | async) as requests">
+            <div class="empty-state" *ngIf="requests.length === 0">Nothing here.</div>
+            <div class="request-row" *ngFor="let r of requests">
+              <div class="req-icon" style="background: var(--indigo-soft); color: var(--indigo);">{{ initials(r.employeeName) }}</div>
+              <div class="req-main">
+                <div class="req-title">{{ r.employeeName }} <span class="badge" [ngClass]="r.status">{{ r.status }}</span></div>
+                <div class="req-sub">{{ r.leaveTypeName }} · {{ r.reason }}</div>
+              </div>
+              <div class="req-dates">{{ r.fromDate | date:'MMM d' }} – {{ r.toDate | date:'MMM d, y' }}</div>
+              <div class="row-actions">
+                <button class="icon-btn" (click)="openHistory(r.id)">⏱</button>
+                <button class="icon-btn" *ngIf="r.status === 'Pending'" (click)="openDecision(r)">✓</button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Decision Modal -->
+<div class="modal-overlay" *ngIf="showDecision()" (click)="closeDecision()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-head"><h3>Review {{ activeRequest()?.employeeName }}'s request</h3><button class="modal-close" (click)="closeDecision()">×</button></div>
+    <div class="decision-body">
+      <div><b>{{ activeRequest()?.leaveTypeName }}</b> leave · {{ activeRequest()?.fromDate | date:'MMM d' }} – {{ activeRequest()?.toDate | date:'MMM d, y' }}</div>
+      <div style="margin-top:6px;">{{ activeRequest()?.reason }}</div>
+    </div>
+    <label class="field"><span>Remarks (optional)</span><textarea [(ngModel)]="remarks" rows="2" placeholder="Add a note for the employee"></textarea></label>
+    <div class="decision-actions">
+      <button class="btn-reject" (click)="decide('Rejected')">Reject</button>
+      <button class="btn-approve" (click)="decide('Approved')">Approve</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" *ngIf="showHistory()" (click)="closeHistory()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-head"><h3>Request history</h3><button class="modal-close" (click)="closeHistory()">×</button></div>
+    <div class="timeline">
+      <div class="tl-item" *ngFor="let l of (logs$ | async)">
+        <div class="tl-dot" [ngStyle]="{background: l.action === 'Approved' ? 'var(--mint)' : l.action === 'Rejected' ? 'var(--coral)' : 'var(--indigo)'}"></div>
+        <div class="tl-content">
+          <div class="tl-action">{{ l.action }}</div>
+          <div class="tl-meta">{{ l.actionByName }} · {{ l.actionDate | date:'MMM d, h:mm a' }}</div>
+          <div class="tl-remark" *ngIf="l.remarks">{{ l.remarks }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack">
+  <div class="toast" *ngFor="let t of toasts()" [ngClass]="t.type">{{ t.msg }}</div>
+</div>

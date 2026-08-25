@@ -1,0 +1,25 @@
+.login-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background: var(--navy); }
+.login-aurora { position: absolute; inset: -20%; background: radial-gradient(circle at 20% 30%, rgba(74,94,224,0.35), transparent 45%), radial-gradient(circle at 80% 70%, rgba(47,174,130,0.28), transparent 45%), radial-gradient(circle at 50% 100%, rgba(217,142,43,0.15), transparent 40%); filter: blur(60px); animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(3%,-4%) scale(1.08); } }
+.login-card { position: relative; z-index: 1; width: min(400px, 90vw); background: rgba(255,255,255,0.98); border-radius: 20px; padding: 44px 36px 32px; box-shadow: 0 30px 80px -20px rgba(0,0,0,0.5); animation: cardIn 0.6s cubic-bezier(.2,.8,.2,1); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, var(--indigo), var(--mint)); color: white; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.brand-name { font-family: var(--font-display); font-weight: 600; font-size: 16px; letter-spacing: -0.01em; word-break: break-word; }
+.brand-tag { color: var(--ink-soft); font-size: 14px; margin: 10px 0 28px; }
+.login-form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.field input { font-size: 15px; font-weight: 500; color: var(--ink); padding: 11px 13px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper); outline: none; transition: all 0.18s ease; }
+.field input:focus { border-color: var(--indigo); background: white; box-shadow: 0 0 0 4px var(--indigo-soft); }
+.btn-primary { position: relative; border: none; background: var(--navy); color: white; font-weight: 600; font-size: 14.5px; padding: 12px 20px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s ease; }
+.btn-primary:hover { background: var(--navy-soft); transform: translateY(-1px); }
+.btn-spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); border-top-color: white; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.form-error { color: var(--coral); background: var(--coral-soft); font-size: 13px; font-weight: 600; padding: 9px 12px; border-radius: 8px; animation: shake 0.35s ease; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.demo-hint { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.demo-hint p { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; }
+.demo-hint code { background: var(--paper); padding: 2px 6px; border-radius: 5px; }
+.demo-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: white; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ink-soft); transition: all 0.15s ease; }
+.chip:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }

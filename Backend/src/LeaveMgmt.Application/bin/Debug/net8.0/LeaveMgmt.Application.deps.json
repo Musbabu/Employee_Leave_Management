@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "LeaveMgmt.Application/1.0.0": {
+        "dependencies": {
+          "LeaveMgmt.Domain": "1.0.0"
+        },
+        "runtime": {
+          "LeaveMgmt.Application.dll": {}
+        }
+      },
+      "LeaveMgmt.Domain/1.0.0": {
+        "runtime": {
+          "LeaveMgmt.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "LeaveMgmt.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "LeaveMgmt.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
